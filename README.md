@@ -21,7 +21,42 @@
 Например: средство для посуды 1 л — 550 + 100 + 60 + 40 = 750 ₸; средство для стирки 5 л — 1 400 + 100 + 300 + 200 = 2 000 ₸.
 Если у заказа нет агента или газелиста, их доля остаётся дистрибьютору. Выплаты считаются по заказам со статусом «Оплачен».
 
-## Запуск
+## Установка на Asustor (через Portainer, без командной строки)
+
+Нужны приложения Docker Engine и Portainer из App Central. Сайт займёт порт **8100** (8080 и 8090 уже заняты).
+
+1. В File Explorer на NAS создайте папку `Docker/ryadom/data` (полный путь `/volume1/Docker/ryadom/data`).
+2. Создайте токен для чтения репозитория: GitHub → Settings → Developer settings → Fine-grained tokens →
+   Generate new token. Repository access: только `ryadom`; Permissions → Contents: Read-only. Скопируйте токен.
+3. Portainer → Stacks → Add stack → назовите `ryadom` → **Repository**:
+   - Repository URL: `https://github.com/Ai-na-line/ryadom`
+   - Repository reference: `refs/heads/main`
+   - Compose path: `docker-compose.yml`
+   - Authentication: включить, пользователь `Ai-na-line`, пароль — токен из шага 2.
+4. Ниже, в **Environment variables**, добавьте (значения придумайте сами, в чат их не присылайте):
+   - `DB_PASSWORD` — пароль базы
+   - `ADMIN_PASSWORD` — ваш пароль для входа на `/admin`
+   - `SESSION_SECRET` — любая длинная случайная строка
+   - `DATA_DIR` = `/volume1/Docker/ryadom/data`
+   - `APP_PORT` = `8100`
+   - `PUBLIC_URL` = `http://IP-адрес-NAS:8100` (потом замените на адрес из интернета)
+5. Нажмите **Deploy the stack**. Первая сборка занимает 5–15 минут.
+6. Откройте `http://IP-адрес-NAS:8100` — каталог, `http://IP-адрес-NAS:8100/admin` — вход дистрибьютора.
+
+**Обновление:** Portainer → Stacks → ryadom → **Pull and redeploy**. Данные базы при этом сохраняются в `DATA_DIR`.
+
+**Резервная копия:** достаточно копировать папку `/volume1/Docker/ryadom/data` (лучше при остановленном стеке)
+или включить её в задачу Backup & Restore на NAS.
+
+### Доступ из интернета
+
+Агентам и магазинам сайт нужен с телефона из любого места. Самый безопасный способ — Cloudflare Tunnel:
+порты на роутере открывать не нужно, HTTPS работает сразу. Нужен свой домен, подключённый к Cloudflare (бесплатный тариф).
+В Cloudflare Zero Trust → Networks → Tunnels создайте туннель, укажите адрес, например `ryadom.ваш-домен.kz`,
+сервис `http://ryadom-app:3000`, скопируйте токен в переменную `TUNNEL_TOKEN` и включите профиль `tunnel`
+(в Portainer: добавьте переменную `COMPOSE_PROFILES` = `tunnel`). После этого поменяйте `PUBLIC_URL` на новый адрес.
+
+## Запуск без Docker (для разработки)
 
 Нужны Node.js 20+ и PostgreSQL.
 

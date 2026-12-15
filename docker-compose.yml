@@ -1,0 +1,45 @@
+# «Рядом» на Asustor: сайт + база PostgreSQL. Данные базы лежат в папке DATA_DIR (по умолчанию ./data).
+# Настройки берутся из файла .env рядом (docker compose) или из переменных стека в Portainer.
+services:
+  app:
+    build: .
+    container_name: ryadom-app
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://ryadom:${DB_PASSWORD:?задайте DB_PASSWORD}@db:5432/ryadom
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?задайте ADMIN_PASSWORD}
+      SESSION_SECRET: ${SESSION_SECRET:?задайте SESSION_SECRET}
+      PUBLIC_URL: ${PUBLIC_URL:-}
+    ports:
+      - "${APP_PORT:-8100}:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:16-alpine
+    container_name: ryadom-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ryadom
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ryadom
+    volumes:
+      - ${DATA_DIR:-./data}/postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ryadom"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # Доступ из интернета без проброса портов (Cloudflare Tunnel).
+  # Включается только если в .env задан TUNNEL_TOKEN и запуск с профилем:
+  #   docker compose --profile tunnel up -d
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    container_name: ryadom-tunnel
+    restart: unless-stopped
+    profiles: ["tunnel"]
+    command: tunnel --no-autoupdate run --token ${TUNNEL_TOKEN}
+    depends_on:
+      - app
