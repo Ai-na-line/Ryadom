@@ -29,7 +29,7 @@
 2. Создайте токен для чтения репозитория: GitHub → Settings → Developer settings → Fine-grained tokens →
    Generate new token. Repository access: только `ryadom`; Permissions → Contents: Read-only. Скопируйте токен.
 3. Portainer → Stacks → Add stack → назовите `ryadom` → **Repository**:
-   - Repository URL: `https://github.com/Ai-na-line/ryadom`
+   - Repository URL: `https://github.com/Ai-na-line/Ryadom`
    - Repository reference: `refs/heads/main`
    - Compose path: `docker-compose.yml`
    - Authentication: включить, пользователь `Ai-na-line`, пароль — токен из шага 2.
