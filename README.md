@@ -90,3 +90,5 @@ STACK_DIR=/volume1/Docker/ryadom
 ```
 
 затем `docker compose up -d`. Журнал: `docker logs ryadom-updater`.
+
+Проверка автообновления: эта строка добавлена 23.12.2026, NAS должен подтянуть её сам.
