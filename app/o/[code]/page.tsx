@@ -1,8 +1,8 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import OrderForm from "@/components/OrderForm";
-import { catalog } from "@/lib/catalog";
+import { catalogProducts } from "@/lib/catalog";
 import { freeDeliveryFrom, one, type Agent } from "@/lib/db";
+import { SiteHeader, SiteFooter } from "@/components/Site";
 
 export const dynamic = "force-dynamic";
 
@@ -10,15 +10,16 @@ export default async function AgentOrderPage({ params }: { params: Promise<{ cod
   const { code } = await params;
   const agent = await one<Agent>("select * from agents where ref = $1 and active", [code]);
   if (!agent) notFound();
-  const [items, freeFrom] = await Promise.all([catalog(), freeDeliveryFrom()]);
+  const [products, freeFrom] = await Promise.all([catalogProducts(), freeDeliveryFrom()]);
   return (
     <>
-      <header className="top"><div className="in"><Link href="/" className="logo">Рядом</Link></div></header>
-      <main>
-        <h1>Заказ для магазина</h1>
-        <p className="muted">Ваш агент: {agent.name}{agent.phone && `, ${agent.phone}`}</p>
-        <OrderForm items={items} agentCode={agent.ref} freeFrom={freeFrom} />
+      <SiteHeader cta={false} />
+      <main className="narrow">
+        <h1 className="page-title">Заказ для магазина</h1>
+        <div className="agent-chip">Ваш агент: <b>{agent.name}</b>{agent.phone && <span className="muted"> · {agent.phone}</span>}</div>
+        <OrderForm products={products} agentCode={agent.ref} freeFrom={freeFrom} />
       </main>
+      <SiteFooter />
     </>
   );
 }

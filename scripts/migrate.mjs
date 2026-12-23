@@ -78,6 +78,9 @@ create table if not exists order_items (
 alter table agents add column if not exists ref text;
 update agents set ref = substr(md5(random()::text || id::text), 1, 8) where ref is null;
 create unique index if not exists agents_ref_idx on agents(ref);
+alter table products add column if not exists image text not null default '';
+update products set image = '/products/dish-premium.jpg' where image = '' and name ilike '%посуд%' and name ilike '%премиум%';
+update products set image = '/products/laundry-5l.jpg' where image = '' and name ilike '%стирк%' and volume = '5 л';
 create table if not exists settings (
   key text primary key,
   value text not null
@@ -90,12 +93,14 @@ const seedProducts = [
     volume: "1 л",
     scents: "гранат, лимон, яблоко-груша",
     lavon_price: 550, owner_share: 100, agent_share: 60, driver_share: 40, sort: 1,
+    image: "/products/dish-premium.jpg",
   },
   {
     name: "Жидкое средство для стирки (100 стирок)",
     volume: "5 л",
     scents: "",
     lavon_price: 1400, owner_share: 100, agent_share: 300, driver_share: 200, sort: 2,
+    image: "/products/laundry-5l.jpg",
   },
 ];
 
@@ -105,9 +110,9 @@ const { rows } = await client.query("select count(*)::int as n from products");
 if (rows[0].n === 0) {
   for (const p of seedProducts) {
     await client.query(
-      `insert into products (name, volume, scents, lavon_price, owner_share, agent_share, driver_share, sort)
-       values ($1,$2,$3,$4,$5,$6,$7,$8)`,
-      [p.name, p.volume, p.scents, p.lavon_price, p.owner_share, p.agent_share, p.driver_share, p.sort],
+      `insert into products (name, volume, scents, lavon_price, owner_share, agent_share, driver_share, sort, image)
+       values ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
+      [p.name, p.volume, p.scents, p.lavon_price, p.owner_share, p.agent_share, p.driver_share, p.sort, p.image],
     );
   }
   console.log("Добавлены товары Лавона");

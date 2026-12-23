@@ -85,17 +85,17 @@ export async function saveProduct(form: FormData) {
   const vals = [
     String(form.get("name") || "").trim(), String(form.get("volume") || "").trim(), String(form.get("scents") || "").trim(),
     int(form, "lavon_price"), int(form, "owner_share"), int(form, "agent_share"), int(form, "driver_share"),
-    form.get("active") === "on", int(form, "sort"),
+    form.get("active") === "on", int(form, "sort"), String(form.get("image") || "").trim(),
   ];
   if (!vals[0]) return;
   if (id) {
     await q(
       `update products set name=$1, volume=$2, scents=$3, lavon_price=$4, owner_share=$5, agent_share=$6,
-       driver_share=$7, active=$8, sort=$9 where id=$10`, [...vals, id]);
+       driver_share=$7, active=$8, sort=$9, image=$10 where id=$11`, [...vals, id]);
   } else {
     await q(
-      `insert into products (name, volume, scents, lavon_price, owner_share, agent_share, driver_share, active, sort)
-       values ($1,$2,$3,$4,$5,$6,$7,$8,$9)`, vals);
+      `insert into products (name, volume, scents, lavon_price, owner_share, agent_share, driver_share, active, sort, image)
+       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`, vals);
   }
   revalidatePath("/admin/products");
   revalidatePath("/");

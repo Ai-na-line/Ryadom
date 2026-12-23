@@ -27,7 +27,7 @@ export async function one<T = Record<string, unknown>>(text: string, params: unk
 export type Product = {
   id: number; name: string; volume: string; scents: string;
   lavon_price: number; owner_share: number; agent_share: number; driver_share: number;
-  active: boolean; sort: number;
+  active: boolean; sort: number; image: string;
 };
 export type Agent = { id: number; name: string; phone: string; district: string; code: string; ref: string; active: boolean };
 export type Driver = { id: number; name: string; phone: string; route: string; code: string; active: boolean };

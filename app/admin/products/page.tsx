@@ -16,6 +16,7 @@ function ProductForm({ p }: { p?: Product }) {
         <div style={{ flex: 1 }}><label>Объём</label><input name="volume" defaultValue={p?.volume} required /></div>
         <div style={{ flex: 3 }}><label>Ароматы через запятую</label><input name="scents" defaultValue={p?.scents} /></div>
       </div>
+      <label>Фото (адрес картинки, например /products/dish-premium.jpg)</label><input name="image" defaultValue={p?.image} />
       <div className="row">
         <div><label>Цена Лавона</label><input type="number" name="lavon_price" defaultValue={p?.lavon_price ?? 0} min={0} required /></div>
         <div><label>Вам</label><input type="number" name="owner_share" defaultValue={p?.owner_share ?? 100} min={0} required /></div>

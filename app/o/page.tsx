@@ -1,16 +1,21 @@
-import Link from "next/link";
 import OrderForm from "@/components/OrderForm";
-import { catalog } from "@/lib/catalog";
+import { catalogProducts } from "@/lib/catalog";
 import { freeDeliveryFrom } from "@/lib/db";
+import { SiteHeader, SiteFooter } from "@/components/Site";
 
 export const dynamic = "force-dynamic";
 
 export default async function OrderPage() {
-  const [items, freeFrom] = await Promise.all([catalog(), freeDeliveryFrom()]);
+  const [products, freeFrom] = await Promise.all([catalogProducts(), freeDeliveryFrom()]);
   return (
     <>
-      <header className="top"><div className="in"><Link href="/" className="logo">Рядом</Link></div></header>
-      <main><h1>Заказ для магазина</h1><OrderForm items={items} freeFrom={freeFrom} /></main>
+      <SiteHeader cta={false} />
+      <main className="narrow">
+        <h1 className="page-title">Заказ для магазина</h1>
+        <p className="muted">Укажите количество, данные магазина и отправьте. Мы перезвоним для подтверждения.</p>
+        <OrderForm products={products} freeFrom={freeFrom} />
+      </main>
+      <SiteFooter />
     </>
   );
 }
