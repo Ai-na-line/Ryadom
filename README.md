@@ -75,3 +75,18 @@ npm start              # сначала применяет миграции, п�
 - `ADMIN_PASSWORD` — пароль дистрибьютора для `/admin`.
 - `SESSION_SECRET` — случайная строка для подписи cookie.
 - `PUBLIC_URL` (необязательно) — адрес сайта для ссылок агентов, например `https://ryadom.up.railway.app`.
+
+## Автообновление с GitHub (без компьютера и паролей)
+
+Если папка `/volume1/Docker/ryadom` на NAS — это git-клон репозитория, NAS может обновляться сам:
+контейнер `ryadom-updater` раз в 5 минут проверяет ветку `main` и пересобирает только сайт.
+База данных и `.env` при этом не меняются.
+
+Включение (один раз), в `.env` на NAS:
+
+```
+COMPOSE_PROFILES=autoupdate
+STACK_DIR=/volume1/Docker/ryadom
+```
+
+затем `docker compose up -d`. Журнал: `docker logs ryadom-updater`.

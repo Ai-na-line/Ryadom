@@ -1,5 +1,7 @@
 # «Рядом» на Asustor: сайт + база PostgreSQL. Данные базы лежат в папке DATA_DIR (по умолчанию ./data).
 # Настройки берутся из файла .env рядом (docker compose) или из переменных стека в Portainer.
+name: ryadom
+
 services:
   app:
     build: .
@@ -43,3 +45,21 @@ services:
     command: tunnel --no-autoupdate run --token ${TUNNEL_TOKEN}
     depends_on:
       - app
+
+  # Автообновление с GitHub: сам подтягивает новую версию из ветки main и пересобирает сайт.
+  # Работает, если папка стека на NAS — это git-клон репозитория. Включается так:
+  #   в .env: COMPOSE_PROFILES=autoupdate   и   STACK_DIR=/volume1/Docker/ryadom
+  # Контейнер управляет Docker на NAS (нужен docker.sock), но трогает только этот стек.
+  updater:
+    image: docker:27-cli
+    container_name: ryadom-updater
+    restart: unless-stopped
+    profiles: ["autoupdate"]
+    working_dir: ${STACK_DIR:-/volume1/Docker/ryadom}
+    entrypoint: ["sh", "${STACK_DIR:-/volume1/Docker/ryadom}/scripts/auto-update.sh"]
+    environment:
+      STACK_DIR: ${STACK_DIR:-/volume1/Docker/ryadom}
+      UPDATE_EVERY: ${UPDATE_EVERY:-300}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ${STACK_DIR:-/volume1/Docker/ryadom}:${STACK_DIR:-/volume1/Docker/ryadom}
