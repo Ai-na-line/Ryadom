@@ -55,6 +55,8 @@ services:
     container_name: ryadom-updater
     restart: unless-stopped
     profiles: ["autoupdate"]
+    # Сеть NAS напрямую: из сети Docker загрузка с GitHub на Asustor зависает.
+    network_mode: host
     working_dir: ${STACK_DIR:-/volume1/Docker/ryadom}
     entrypoint: ["sh", "${STACK_DIR:-/volume1/Docker/ryadom}/scripts/auto-update.sh"]
     environment:
